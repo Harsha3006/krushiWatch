@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | KrushiWatch DSS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;700;900&display=swap');
+        
+        :root { 
+            --krushi-green: #1b4332; 
+            --krushi-gold: #ffb627; 
+            --krushi-accent: #2d6a4f;
+        }
+
+        body { 
+            font-family: 'Inter', 'Noto Sans Devanagari', sans-serif; 
+            background-color: #f8fafc; 
+            color: #0f172a; 
+        }
+
+        /* Login Specific Styles */
+        .login-screen {
+            background: linear-gradient(135deg, #1b4332 0%, #081c15 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 9999;
+        }
+
+        /* Existing Dashboard Styles */
+        .market-card { 
+            background: white; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05); 
+        }
+
+        .report-strip { 
+            background: #f0fdf4; 
+            border-left: 6px solid var(--krushi-gold); 
+            padding: 20px; 
+            margin-bottom: 24px; 
+            border-radius: 8px;
+        }
+
+        .data-table th { 
+            background: #f1f5f9; 
+            color: #475569; 
+            font-size: 11px; 
+            text-transform: uppercase; 
+            padding: 14px; 
+            text-align: left; 
+            letter-spacing: 0.05em;
+        }
+
+        .data-table td { 
+            padding: 14px; 
+            border-bottom: 1px solid #f1f5f9; 
+            font-size: 14px; 
+            font-weight: 700; 
+        }
+
+        .btn-decision { 
+            background: var(--krushi-green); 
+            color: white; 
+            padding: 14px 32px; 
+            font-weight: 800; 
+            border-radius: 8px; 
+            transition: all 0.2s ease; 
+            text-transform: uppercase; 
+        }
+
+        .btn-decision:hover { 
+            background: var(--krushi-accent); 
+            transform: translateY(-2px); 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); 
+        }
+
+        .sidebar-calc {
+            background: var(--krushi-green);
+            color: white;
+            border-radius: 12px;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="pb-12">
+
+    <div id="loginSection" class="login-screen px-4">
+        <div class="max-w-md w-full bg-white rounded-2xl shadow-2xl overflow-hidden">
+            <div class="p-8 text-center bg-slate-50 border-b border-slate-100">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-[#1b4332] rounded-xl mb-4">
+                    <i class="bi bi-shield-lock text-3xl text-[#ffb627]"></i>
+                </div>
+                <h2 class="text-2xl font-black text-slate-800 uppercase">KrushiWatch Login</h2>
+                <p class="text-xs font-bold text-slate-500 mt-1 uppercase tracking-widest">Authorized Access Only</p>
+            </div>
+            
+            <form class="p-8 space-y-6" onsubmit="handleLogin(event)">
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-2">Username</label>
+                    <input type="text" required class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 ring-green-600 outline-none font-bold">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-2">Password</label>
+                    <input type="password" required class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 ring-green-600 outline-none font-bold">
+                </div>
+                <button type="submit" class="w-full btn-decision">Login to Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="dashboardSection" class="hidden">
+        <header class="bg-[#1b4332] text-white p-5 border-b-4 border-[#ffb627] sticky top-0 z-50 shadow-xl">
+            <div class="container mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-4">
+                    <div class="bg-white p-2 rounded-lg">
+                        <i class="bi bi-graph-up-arrow text-2xl text-[#1b4332]"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-black leading-none uppercase tracking-tight">KrushiWatch <span class="text-[#ffb627]">DSS</span></h1>
+                        <p class="text-[10px] uppercase tracking-[0.1em] font-bold opacity-80">Farm Market Decision Support System - Maharashtra</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <select id="langSwitch" onchange="changeLanguage()" class="bg-[#2d6a4f] border-none text-white text-xs p-2.5 font-bold cursor-pointer rounded-md outline-none">
+                        <option value="mr">मराठी (Marathi)</option>
+                        <option value="en">English (Global)</option>
+                    </select>
+                    <button onclick="location.reload()" class="bg-red-700 p-2 rounded-lg text-xs font-bold">LOGOUT</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container mx-auto px-4 py-10 max-w-7xl">
+            <div class="market-card p-8 mb-10 grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+                <div>
+                    <label id="lblDist" class="text-[11px] font-black text-slate-500 uppercase mb-2 block">जिल्हा (District)</label>
+                    <select id="distSelect" onchange="updateMarkets()" class="w-full p-3.5 border border-slate-200 rounded-lg bg-slate-50 font-bold outline-none focus:ring-2 ring-green-500"></select>
+                </div>
+                <div>
+                    <label id="lblMarket" class="text-[11px] font-black text-slate-500 uppercase mb-2 block">बाजार समिती (APMC)</label>
+                    <select id="marketSelect" class="w-full p-3.5 border border-slate-200 rounded-lg bg-slate-50 font-bold outline-none"></select>
+                </div>
+                <div>
+                    <label id="lblCrop" class="text-[11px] font-black text-slate-500 uppercase mb-2 block">शेतीमाल (Commodity)</label>
+                    <select id="cropInput" class="w-full p-3.5 border border-slate-200 rounded-lg bg-slate-50 font-bold outline-none"></select>
+                </div>
+                <button id="btnReport" onclick="generateCriticalReport()" class="btn-decision">रिपोर्ट मिळवा</button>
+            </div>
+
+            <div id="results" class="hidden">
+                <div class="report-strip flex items-start gap-5 shadow-sm">
+                    <div class="bg-[#ffb627] p-2 rounded">
+                        <i class="bi bi-shield-check text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 id="lblInsightTitle" class="font-black text-slate-900 text-sm uppercase">Decision Intelligence Strategy</h4>
+                        <p id="decisionText" class="text-slate-700 text-base font-semibold mt-1">डेटा विश्लेषण सुरू आहे...</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                    <div class="lg:col-span-3 space-y-8">
+                        <div class="market-card p-10">
+                            <div class="flex justify-between items-start mb-10 flex-wrap gap-6">
+                                <div>
+                                    <h2 id="cropDisplay" class="text-5xl font-black text-slate-900 tracking-tighter">--</h2>
+                                    <p id="marketDisplay" class="text-[#2d6a4f] font-black uppercase text-xs mt-2 flex items-center gap-2">
+                                        <i class="bi bi-geo-alt-fill"></i> --
+                                    </p>
+                                </div>
+                                <div class="text-right">
+                                    <p id="lblLivePrice" class="text-[11px] font-black text-slate-400 uppercase">Modal Price / Qtl</p>
+                                    <p class="text-6xl font-black text-slate-900 leading-none">₹<span id="priceDisplay">0</span></p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 py-8 border-y border-slate-100">
+                                <div><p id="lblVol" class="text-[10px] font-bold text-slate-400 uppercase">Volatility</p><p id="volText" class="font-black text-xl text-slate-800">--</p></div>
+                                <div><p id="lblSentiment" class="text-[10px] font-bold text-slate-400 uppercase">Sentiment</p><p id="sentimentText" class="font-black text-xl">--</p></div>
+                                <div><p id="lblArrival" class="text-[10px] font-bold text-slate-400 uppercase">Arrival (MT)</p><p id="arrivalVal" class="font-black text-xl text-slate-800">--</p></div>
+                                <div><p id="lblForecast" class="text-[10px] font-bold text-slate-400 uppercase">Forecast</p><p id="forecastText" class="font-black text-xl text-green-600">--</p></div>
+                            </div>
+
+                            <div class="mt-10">
+                                <h3 id="lblGraph" class="text-xs font-black text-slate-400 uppercase mb-6 tracking-widest">Price History (7 Days)</h3>
+                                <div class="h-[350px]"><canvas id="priceChart"></canvas></div>
+                            </div>
+                        </div>
+
+                        <div class="market-card overflow-hidden">
+                            <div class="bg-slate-50 p-5 border-b border-slate-200">
+                                <h3 id="lblHistoryTable" class="text-sm font-black text-slate-700 uppercase">Historical Market Log</h3>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full data-table">
+                                    <thead>
+                                        <tr id="tableHeader">
+                                            <th>दिनांक</th><th>किमान</th><th>कमाल</th><th>सरासरी</th><th>आवक</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="historyBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-8">
+                        <div class="sidebar-calc p-8 shadow-lg">
+                            <h3 id="lblCalcTitle" class="text-xs font-black text-[#ffb627] uppercase mb-8 tracking-widest">Procurement Calculations</h3>
+                            <div class="space-y-6">
+                                <div>
+                                    <label id="lblQty" class="text-[10px] font-bold text-slate-300 uppercase block mb-2">Weight (MT)</label>
+                                    <input type="number" id="qtyInput" value="10" oninput="updateCalcs()" class="w-full bg-[#2d6a4f] border-none p-4 text-white font-bold outline-none rounded-lg focus:ring-2 ring-yellow-400">
+                                </div>
+                                <div>
+                                    <label id="lblExp" class="text-[10px] font-bold text-slate-300 uppercase block mb-2">Expenses (₹)</label>
+                                    <input type="number" id="expInput" value="5000" oninput="updateCalcs()" class="w-full bg-[#2d6a4f] border-none p-4 text-white font-bold outline-none rounded-lg focus:ring-2 ring-yellow-400">
+                                </div>
+                                <div class="pt-8 border-t border-[#40916c]">
+                                    <p id="lblTotal" class="text-[10px] font-bold text-slate-300 uppercase mb-1">Deal Value</p>
+                                    <p id="dealValue" class="text-4xl font-black text-[#ffb627]">₹ 0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // LOGIN HANDLER
+        function handleLogin(event) {
+            event.preventDefault();
+            // In a real app, you'd check credentials here
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            init(); // Start the dashboard logic
+        }
+
+        const langData = {
+            mr: {
+                lblDist: "जिल्हा निवडा", lblMarket: "बाजार समिती", lblCrop: "शेतीमाल निवडा", btnReport: "रिपोर्ट पहा",
+                lblInsightTitle: "Decision Intelligence Strategy", lblLivePrice: "सरासरी बाजारभाव / क्विंटल",
+                lblVol: "चढ-उतार", lblSentiment: "मार्केट सेंटीमेंट", lblArrival: "आवक (MT)",
+                lblForecast: "उद्याचा अंदाज", lblGraph: "प्राइस ट्रेंड (७ दिवस)", lblHistoryTable: "ऐतिहासिक बाजार डेटा",
+                lblCalcTitle: "कॅल्क्युलेशन", lblQty: "एकूण वजन (MT)", lblExp: "इतर खर्च (₹)", lblTotal: "एकूण मूल्य",
+                bullish: "तेजी (BULLISH)", bearish: "मंदी (BEARISH)",
+                thDate: "दिनांक", thMin: "किमान", thMax: "कमाल", thAvg: "सरासरी", thArrival: "आवक"
+            },
+            en: {
+                lblDist: "Select District", lblMarket: "APMC Centre", lblCrop: "Select Commodity", btnReport: "Get Report",
+                lblInsightTitle: "Decision Intelligence Strategy", lblLivePrice: "Modal Price / Qtl",
+                lblVol: "Volatility", lblSentiment: "Sentiment", lblArrival: "Arrivals (MT)",
+                lblForecast: "Tomorrow's Forecast", lblGraph: "Price Trend (7D)", lblHistoryTable: "Historical Market Log",
+                lblCalcTitle: "Calculations", lblQty: "Total Weight (MT)", lblExp: "Expenses (₹)", lblTotal: "Total Deal Value",
+                bullish: "BULLISH", bearish: "BEARISH",
+                thDate: "Date", thMin: "Min", thMax: "Max", thAvg: "Modal", thArrival: "Arrival"
+            }
+        };
+
+        const maharashtraData = {
+            "Nashik (नाशिक)": ["Lasalgaon", "Pimpalgaon Baswant", "Yeola", "Manmad", "Sinnar", "Kalwan", "Malegaon"],
+            "Pune (पुणे)": ["Gultekdi", "Baramati", "Manchar", "Junnar", "Khed", "Indapur", "Otury"],
+            "Nagpur (नागपूर)": ["Nagpur APMC", "Kalmeshwar", "Katol", "Ramtek", "Narkhed", "Saoner"],
+            "Ahmednagar (अहमदनगर)": ["Sangamner", "Rahuri", "Kopargaon", "Shrirampur", "Nevasa", "Pathardi"],
+            "Latur (लातूर)": ["Latur APMC", "Udgir", "Ahmedpur", "Nilanga", "Ausa"],
+            "Solapur (सोलापूर)": ["Solapur", "Pandharpur", "Akluj", "Barshi", "Sangola", "Kurduwadi"],
+            "Jalgaon (जळगाव)": ["Jalgaon City", "Chopda", "Raver", "Bhusawal", "Pachora", "Amalner"],
+            "Amravati (अमरावती)": ["Amravati", "Anjangaon Surji", "Achalpur", "Daryapur", "Morshi", "Warud"],
+            "Kolhapur (कोल्हापूर)": ["Kolhapur", "Gadhinglaj", "Jaysingpur", "Murgud", "Kurundwad"],
+            "Sangli (सांगली)": ["Sangli (Market)", "Tasgaon", "Islampur", "Vita", "Palus"],
+            "Aurangabad (छ. संभाजीनगर)": ["Jadhavwadi", "Paithan", "Vaijapur", "Kannad", "Sillod", "Gangapur"],
+            "Ratnagiri (रत्नागिरी)": ["Ratnagiri City", "Chiplun", "Khed (Konkan)", "Lanja"],
+            "Yavatmal (यवतमाळ)": ["Yavatmal", "Wani", "Pusad", "Umarkhed", "Digras"],
+            "Akola (अकोला)": ["Akola", "Akot", "Murtizapur", "Telhara"]
+        };
+
+        const crops = [
+            { id: "onion", mr: "कांदा (Onion)", en: "Onion", base: 2300 },
+            { id: "cotton", mr: "कापूस (Cotton)", en: "Cotton", base: 7400 },
+            { id: "soybean", mr: "सोयाबीन (Soybean)", en: "Soybean", base: 4700 },
+            { id: "sugarcane", mr: "ऊस (Sugarcane)", en: "Sugarcane", base: 3100 },
+            { id: "turmeric", mr: "हळद (Turmeric)", en: "Turmeric", base: 14500 },
+            { id: "ginger", mr: "आले (Ginger)", en: "Ginger", base: 8500 },
+            { id: "garlic", mr: "लसूण (Garlic)", en: "Garlic", base: 11000 },
+            { id: "wheat", mr: "गहू (Wheat)", en: "Wheat", base: 2500 },
+            { id: "rice", mr: "तांदूळ/भात (Paddy)", en: "Paddy/Rice", base: 2800 },
+            { id: "jowar", mr: "ज्वारी (Jowar)", en: "Sorghum/Jowar", base: 3400 },
+            { id: "bajra", mr: "बाजरी (Bajra)", en: "Pearl Millet", base: 2600 },
+            { id: "maize", mr: "मका (Maize)", en: "Maize/Corn", base: 2100 },
+            { id: "tur", mr: "तूर (Tur/Arhar)", en: "Pigeon Pea", base: 9500 },
+            { id: "gram", mr: "हरभरा (Gram)", en: "Chickpea", base: 5800 },
+            { id: "moong", mr: "मूग (Moong)", en: "Green Gram", base: 8200 },
+            { id: "urad", mr: "उडीद (Urad)", en: "Black Gram", base: 7800 },
+            { id: "groundnut", mr: "भुईमूग (Groundnut)", en: "Groundnut", base: 6800 },
+            { id: "sunflower", mr: "सूर्यफूल (Sunflower)", en: "Sunflower", base: 5200 },
+            { id: "sesame", mr: "तीळ (Sesame)", en: "Sesame Seeds", base: 13500 },
+            { id: "grapes", mr: "द्राक्षे (Grapes)", en: "Grapes", base: 6500 },
+            { id: "pomegranate", mr: "डाळिंब (Pomegranate)", en: "Pomegranate", base: 9000 },
+            { id: "mango", mr: "आंबा (Mango)", en: "Mango", base: 12000 },
+            { id: "banana", mr: "केळी (Banana)", en: "Banana", base: 1800 },
+            { id: "orange", mr: "संत्री (Orange)", en: "Orange", base: 4500 },
+            { id: "tomato", mr: "टोमॅटो (Tomato)", en: "Tomato", base: 1200 },
+            { id: "potato", mr: "बटाटा (Potato)", en: "Potato", base: 1800 },
+            { id: "chilli", mr: "हिरवी मिरची (Green Chilli)", en: "Green Chilli", base: 4500 },
+            { id: "drychilli", mr: "सुकलेली मिरची (Dry Chilli)", en: "Dry Red Chilli", base: 18000 }
+        ];
+
+        let currentLang = 'mr', currentPrice = 0, myChart;
+
+        function changeLanguage() {
+            currentLang = document.getElementById('langSwitch').value;
+            const d = langData[currentLang];
+            for (let key in d) {
+                const el = document.getElementById(key);
+                if (el) el.innerText = d[key];
+            }
+            const header = document.getElementById('tableHeader');
+            header.innerHTML = `<th>${d.thDate}</th><th>${d.thMin}</th><th>${d.thMax}</th><th>${d.thAvg}</th><th>${d.thArrival}</th>`;
+            loadCrops();
+        }
+
+        function updateMarkets() {
+            const dist = document.getElementById('distSelect').value;
+            if(!dist) return;
+            const marketSelect = document.getElementById('marketSelect');
+            marketSelect.innerHTML = "";
+            maharashtraData[dist].forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m; opt.innerText = m;
+                marketSelect.appendChild(opt);
+            });
+        }
+
+        function loadCrops() {
+            const cropSelect = document.getElementById('cropInput');
+            cropSelect.innerHTML = "";
+            crops.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id; opt.innerText = c[currentLang];
+                cropSelect.appendChild(opt);
+            });
+        }
+
+        function init() {
+            const distSelect = document.getElementById('distSelect');
+            distSelect.innerHTML = "";
+            Object.keys(maharashtraData).forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d; opt.innerText = d;
+                distSelect.appendChild(opt);
+            });
+            loadCrops();
+            updateMarkets();
+            changeLanguage();
+        }
+
+        function generateCriticalReport() {
+            const cropId = document.getElementById('cropInput').value;
+            const market = document.getElementById('marketSelect').value;
+            const crop = crops.find(c => c.id === cropId);
+            const variance = (Math.random() * 0.18) - 0.09;
+            currentPrice = Math.round(crop.base * (1 + variance));
+            const isUp = variance > 0;
+
+            document.getElementById('results').classList.remove('hidden');
+            document.getElementById('priceDisplay').innerText = currentPrice.toLocaleString('en-IN');
+            document.getElementById('cropDisplay').innerText = crop[currentLang];
+            document.getElementById('marketDisplay').innerText = `APMC ${market}, MAHARASHTRA`;
+            document.getElementById('volText').innerText = (Math.abs(variance) * 100).toFixed(1) + "%";
+            document.getElementById('sentimentText').innerText = isUp ? langData[currentLang].bullish : langData[currentLang].bearish;
+            document.getElementById('sentimentText').style.color = isUp ? "#059669" : "#dc2626";
+            document.getElementById('forecastText').innerText = "₹" + Math.round(currentPrice * (isUp ? 1.025 : 0.975)).toLocaleString();
+            
+            const decisionMsg = isUp 
+                ? (currentLang === 'mr' ? `तेजीचा कल: पुरवठा मर्यादित असल्याने भाव ₹${(currentPrice * 1.06).toFixed(0)} पर्यंत जाण्याची शक्यता. स्टॉक खरेदी फायदेशीर ठरेल.` : `BULLISH TREND: Supply constraints may push price to ₹${(currentPrice * 1.06).toFixed(0)}. Immediate procurement advised.`)
+                : (currentLang === 'mr' ? `मंदीचा कल: शेजारच्या जिल्ह्यांतून आवक वाढली आहे. मोठ्या खरेदीसाठी ४८ ते ७२ तास थांबल्यास ३-५% बचत शक्य.` : `BEARISH TREND: High regional arrivals. Waiting 48-72 hours for bulk deals can save 3-5% on costs.`);
+            
+            document.getElementById('decisionText').innerText = decisionMsg;
+            document.getElementById('arrivalVal').innerText = Math.round(100 + Math.random()*500) + " MT";
+
+            updateHistoryTable();
+            renderChart(currentPrice);
+            updateCalcs();
+            window.scrollTo({ top: document.getElementById('results').offsetTop - 100, behavior: 'smooth' });
+        }
+
+        function updateHistoryTable() {
+            const tbody = document.getElementById('historyBody');
+            tbody.innerHTML = "";
+            for(let i=0; i<7; i++) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                tbody.innerHTML += `<tr>
+                    <td class="text-slate-500 text-[11px] font-bold">${date.toLocaleDateString('en-IN')}</td>
+                    <td>${(currentPrice * 0.88).toFixed(0)}</td>
+                    <td>${(currentPrice * 1.08).toFixed(0)}</td>
+                    <td class="text-[#2d6a4f]">${(currentPrice * (1 - (i*0.015))).toFixed(0)}</td>
+                    <td>${Math.round(150 + Math.random()*200)}</td>
+                </tr>`;
+            }
+        }
+
+        function updateCalcs() {
+            const qty = parseFloat(document.getElementById('qtyInput').value) || 0;
+            const exp = parseFloat(document.getElementById('expInput').value) || 0;
+            const total = (qty * 10 * currentPrice) + exp; 
+            document.getElementById('dealValue').innerText = "₹ " + total.toLocaleString('en-IN');
+        }
+
+        function renderChart(price) {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            if(myChart) myChart.destroy();
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'],
+                    datasets: [{
+                        data: [price*0.9, price*0.94, price*0.92, price*0.96, price*0.98, price*0.97, price],
+                        borderColor: '#1b4332',
+                        backgroundColor: 'rgba(27, 67, 50, 0.05)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#ffb627'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+    </script>
+</body>
+</html>
